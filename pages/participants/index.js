@@ -37,7 +37,7 @@ const compareByPoints = (a, b) => {
         - Number(b?.participant_number ?? Number.POSITIVE_INFINITY);
     if (numberDifference) return numberDifference;
 
-    return (a?.profile?.name ?? '').localeCompare(b?.profile?.name ?? '');
+    return (a?.profile?.name ?? a?.full_name ?? '').localeCompare(b?.profile?.name ?? b?.full_name ?? '');
 };
 
 const ParticipantsPage = ({ isPrivateView = true }) => {
@@ -154,7 +154,7 @@ const ParticipantsPage = ({ isPrivateView = true }) => {
             });
 
             // Set the full list of participants once the data is ready
-            setFullList(mergedResults.filter(({ profile }) => !!profile?.email));
+            setFullList(mergedResults);
             setLoading(false);
         } catch (e) {
             console.log("Error fetching data", e);
@@ -176,7 +176,7 @@ const ParticipantsPage = ({ isPrivateView = true }) => {
                             ? item.is_team === true
                             : item.category?.toLocaleLowerCase() === category.toLocaleLowerCase();
 
-            const participantName = item.profile?.name ?? '';
+            const participantName = item.profile?.name ?? item.full_name ?? '';
             const searchMatch = searchQuery
                 ? participantName.toLocaleLowerCase().includes(searchQuery.toLocaleLowerCase())
                 : true;
@@ -253,7 +253,7 @@ const ParticipantsPage = ({ isPrivateView = true }) => {
                 orderedData.sort(compareByPoints);
                 break;
             case 'name':
-                orderedData = sort(orderedData).asc(u => u.profile?.name ?? '');
+                orderedData = sort(orderedData).asc(u => u.profile?.name ?? u.full_name ?? '');
                 break;
             case 'participant_number':
                 orderedData = sort(orderedData).asc(u => parseInt(u.participant_number));

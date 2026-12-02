@@ -29,12 +29,13 @@ const ParticipantsList = ({ isLoading, initialData, onReload, isFiltered, onEdit
     const supabase2 = getSupabase();
 
     const handleResendConfirmationEmail = useCallback(async (participant) => {
-        if (sendingEmailId) return;
+        const recipient = participant.stripe_webhook_email_notification || participant.profile?.email;
+        if (sendingEmailId || !recipient) return;
 
         setSendingEmailId(participant.id);
         try {
             await sendConfirmationEmail(participant.id);
-            toast.success(`Correo de inscripción reenviado a ${participant.profile?.email}.`);
+            toast.success(`Correo de inscripción reenviado a ${recipient}.`);
         } catch (error) {
             console.error('Error resending confirmation email:', error);
             toast.error(error?.message || 'No se pudo reenviar el correo de inscripción.');
@@ -227,7 +228,8 @@ const ParticipantsList = ({ isLoading, initialData, onReload, isFiltered, onEdit
     // ── Desktop table row ────────────────────────────────────────────────
     const TableItem = memo((row) => {
         const { profile, participant_number, position, category, points, route, gender, regular_checkins_number, challenge_checkins_number, avatar_url } = row;
-        const { name, email } = profile;
+        const name = profile?.name ?? row.full_name;
+        const email = profile?.email;
         const paymentDisplayStatus = getPaymentDisplayStatus(row);
 
         return (
@@ -254,7 +256,7 @@ const ParticipantsList = ({ isLoading, initialData, onReload, isFiltered, onEdit
                                 type="button"
                                 title="Reenviar correo de inscripción"
                                 aria-label={`Reenviar correo de inscripción a ${name}`}
-                                disabled={Boolean(sendingEmailId)}
+                                disabled={Boolean(sendingEmailId) || !(row.stripe_webhook_email_notification || email)}
                                 className="p-3 transition-all hover:bg-yellow-500 hover:text-black rounded-xl text-neutral-500 disabled:cursor-not-allowed disabled:opacity-40"
                                 onClick={(e) => {
                                     e.stopPropagation();
@@ -332,7 +334,8 @@ const ParticipantsList = ({ isLoading, initialData, onReload, isFiltered, onEdit
     // ── Mobile card ──────────────────────────────────────────────────────
     const MobileCard = memo((row) => {
         const { profile, participant_number, position, category, points, gender, regular_checkins_number, challenge_checkins_number, avatar_url } = row;
-        const { name, email } = profile;
+        const name = profile?.name ?? row.full_name;
+        const email = profile?.email;
         const paymentDisplayStatus = getPaymentDisplayStatus(row);
 
         return (
@@ -364,7 +367,7 @@ const ParticipantsList = ({ isLoading, initialData, onReload, isFiltered, onEdit
                                     type="button"
                                     title="Reenviar correo de inscripción"
                                     aria-label={`Reenviar correo de inscripción a ${name}`}
-                                    disabled={Boolean(sendingEmailId)}
+                                    disabled={Boolean(sendingEmailId) || !(row.stripe_webhook_email_notification || email)}
                                     className="p-2 transition-all hover:bg-yellow-500 hover:text-black rounded-xl text-neutral-500 disabled:cursor-not-allowed disabled:opacity-40"
                                     onClick={(e) => {
                                         e.stopPropagation();
